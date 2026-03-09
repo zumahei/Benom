@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Zumahe English Game</title>
+    <style>
+        :root {
+            --blue: #00d2ff;
+            --purple: #9d50bb;
+            --bg: #0a0a12;
+            --card-bg: rgba(255, 255, 255, 0.05);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg);
+            color: white;
+            font-family: 'Segoe UI', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* 2 ta Oval Shakl (Har doim tepada) */
+        .header-stats {
+            display: none; /* Faqat o'yin boshlanganda chiqadi */
+            justify-content: center;
+            gap: 15px;
+            padding: 15px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            width: 100%;
+            background: var(--bg);
+        }
+
+        .oval {
+            background: var(--card-bg);
+            border: 2px solid var(--blue);
+            padding: 8px 25px;
+            border-radius: 50px;
+            font-weight: bold;
+            box-shadow: 0 0 10px var(--blue);
+            min-width: 100px;
+            text-align: center;
+        }
+
+        /* Sahifalar */
+        .page {
+            display: none;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+            margin-top: 40px;
+        }
+
+        .active { display: flex; flex-direction: column; }
+
+        /* Tugmalar */
+        .btn {
+            background: var(--card-bg);
+            border: 2px solid var(--blue);
+            color: white;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn:active { transform: scale(0.98); background: var(--blue); color: black; }
+
+        input {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid var(--blue);
+            padding: 15px;
+            border-radius: 10px;
+            color: white;
+            text-align: center;
+            font-size: 18px;
+            margin: 10px 0;
+        }
+
+        /* O'yin elementlari */
+        .hearts { font-size: 24px; color: red; margin: 10px 0; }
+        .game-over-box {
+            background: white; color: black; padding: 40px 20px;
+            border-radius: 20px; font-weight: bold; font-size: 28px;
+        }
+
+        /* Statistika */
+        .stat-item {
+            display: flex; justify-content: space-between; padding: 10px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .gold { color: gold; font-size: 22px; font-weight: bold; }
+        .silver { color: silver; font-size: 20px; }
+        .bronze { color: #cd7f32; font-size: 18px; }
+
+        .dev { margin-top: 40px; font-size: 12px; opacity: 0.6; }
+    </style>
+</head>
+<body>
+
+    <div class="header-stats" id="main-stats">
+        <div class="oval">ŽÉ - <span id="ze-val">50</span></div>
+        <div class="oval">XP - <span id="xp-val">7010</span></div>
+    </div>
+
+    <div id="welcome-page" class="page active">
+        <h1 id="greet-text">Assalomu Alaykum</h1>
+        <div id="name-box">
+            <p>Ismingizni Kiriting:</p>
+            <input type="text" id="user-name-input" placeholder="Sardor">
+            <button class="btn" onclick="handleGreeting()">Yuborish</button>
+        </div>
+        
+        <div id="start-menu" style="display: none;">
+            <button class="btn" onclick="goToMenu()">O'yinni Boshlash</button>
+            <button class="btn" onclick="showInfo()">O'yin Haqida Ma'lumot</button>
+            <p class="dev">DEVELOPER: IBROHIMOV JO'RABEK 👨🏻‍💻</p>
+        </div>
+    </div>
+
+    <div id="info-page" class="page">
+        <h2>Ma'lumot</h2>
+        <div style="text-align: left; line-height: 1.6;">
+            <p>1: <b>ŽÉ</b> - BU OYIN PUL BIRLIGI HISOBLANIB UNGA BOOST SOTIB OLSANGIZ BOʻLADI.</p>
+            <p>2: OʻYINDA SIZDA 3 TA JON BOʻLADI VA AGAR 1 TA XATO QILSANGIZ BITTA JON KETADI.</p>
+        </div>
+        <button class="btn" onclick="backToWelcome()">Orqaga</button>
+    </div>
+
+    <div id="menu-page" class="page">
+        <button class="btn" onclick="startQuiz()">INGILIZ TILIDAN SAVOL</button>
+        <button class="btn" onclick="showSoon()">TEZ KUNDA</button>
+        <button class="btn" onclick="showMarket()">MARKET</button>
+        <button class="btn" onclick="showStats()">STATISTIKA</button>
+    </div>
+
+    <div id="quiz-page" class="page">
+        <div class="hearts" id="hearts-ui">❤️❤️❤️</div>
+        <h2 id="q-word">Word</h2>
+        <input type="text" id="quiz-input" placeholder="Tarjimasini yozing">
+        <button class="btn" onclick="checkAnswer()">Tasdiqlash</button>
+    </div>
+
+    <div id="soon-page" class="page">
+        <div style="border: 3px solid var(--blue); padding: 50px; border-radius: 15px;">
+            <h1>TEZ KUNDA</h1>
+        </div>
+        <button class="btn" onclick="goToMenu()">Orqaga</button>
+    </div>
+
+    <div id="market-page" class="page">
+        <h2>MARKET</h2>
+        <button class="btn" onclick="buy(20)">20 ŽÉ = 2x XP 3 MINUT</button>
+        <button class="btn" onclick="buy(35)">35 ŽÉ = 2x XP 5 MINUT</button>
+        <button class="btn" onclick="buy(50)">50 ŽÉ = 2x XP 8 MINUT</button>
+        <button class="btn" onclick="goToMenu()">Orqaga</button>
+    </div>
+
+    <div id="stats-page" class="page">
+        <h2>STATISTIKA</h2>
+        <div class="stat-item gold"><span>🥇 : DILOROM</span> <span>9500 XP</span></div>
+        <div class="stat-item silver"><span>🥈 : SHAXZODA</span> <span>8200 XP</span></div>
+        <div class="stat-item bronze"><span>🥉 : SARDOR</span> <span>7010 XP</span></div>
+        <div class="stat-item"><span>4 : JO'RABEK</span> <span>5000 XP</span></div>
+        <button class="btn" onclick="goToMenu()">Orqaga</button>
+    </div>
+
+    <script>
+        // Ma'lumotlar bazasi
+        const words = [
+            {en: "Hello", uz: "salom"}, {en: "Yes", uz: "ha"}, {en: "No", uz: "yo'q"},
+            {en: "Please", uz: "iltimos"}, {en: "Thanks", uz: "rahmat"}, {en: "Sorry", uz: "uzr"},
+            {en: "Name", uz: "ism"}, {en: "Friend", uz: "do'st"}, {en: "Family", uz: "oila"},
+            {en: "Book", uz: "kitob"}, {en: "Water", uz: "suv"}, {en: "Food", uz: "ovqat"},
+            {en: "Bread", uz: "non"}, {en: "School", uz: "maktab"}, {en: "Home", uz: "uy"},
+            {en: "Work", uz: "ish"}, {en: "Money", uz: "pul"}, {en: "Time", uz: "vaqt"},
+            {en: "Day", uz: "kun"}, {en: "Night", uz: "tun"}, {en: "Today", uz: "bugun"},
+            {en: "Now", uz: "hozir"}, {en: "Good", uz: "yaxshi"}, {en: "Bad", uz: "yomon"},
+            {en: "Big", uz: "katta"}, {en: "Small", uz: "kichik"}, {en: "Hot", uz: "issiq"},
+            {en: "Cold", uz: "sovuq"}, {en: "Happy", uz: "baxtli"}, {en: "Sad", uz: "xafa"},
+            {en: "Love", uz: "sevgi"}, {en: "Help", uz: "yordam"}, {en: "City", uz: "shahar"},
+            {en: "Street", uz: "ko'cha"}, {en: "Car", uz: "mashina"}, {en: "Man", uz: "erkak"},
+            {en: "Woman", uz: "ayol"}, {en: "Boy", uz: "bola"}, {en: "Girl", uz: "qiz"},
+            {en: "Eat", uz: "yemoq"}, {en: "Drink", uz: "ichmoq"}, {en: "Go", uz: "bormoq"},
+            {en: "Come", uz: "kelmoq"}, {en: "See", uz: "ko'rmoq"}, {en: "Sleep", uz: "uxlamoq"},
+            {en: "Read", uz: "o'qimoq"}, {en: "Write", uz: "yozmoq"}, {en: "Open", uz: "ochmoq"},
+            {en: "Close", uz: "yopmoq"}, {en: "Stop", uz: "to'xtamoq"}
+        ];
+
+        let state = { ze: 50, xp: 7010, hearts: 3, qIndex: 0, startTime: 0, currentWords: [] };
+
+        function switchPage(id) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            if(id !== 'welcome-page' && id !== 'info-page') {
+                document.getElementById('main-stats').style.display = 'flex';
+            }
+        }
+
+        function handleGreeting() {
+            let name = document.getElementById('user-name-input').value;
+            if(name) {
+                document.getElementById('greet-text').innerText = "Assalomu alaykum " + name;
+                document.getElementById('name-box').style.display = 'none';
+                document.getElementById('start-menu').style.display = 'block';
+            }
+        }
+
+        function showInfo() { switchPage('info-page'); }
+        function backToWelcome() { switchPage('welcome-page'); }
+        function goToMenu() { switchPage('menu-page'); }
+        function showSoon() { switchPage('soon-page'); }
+        function showMarket() { switchPage('market-page'); }
+        function showStats() { switchPage('stats-page'); }
+
+        function startQuiz() {
+            state.hearts = 3;
+            state.qIndex = 0;
+            state.startTime = Date.now();
+            state.currentWords = [...words].sort(() => Math.random() - 0.5);
+            switchPage('quiz-page');
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            document.getElementById('hearts-ui').innerText = "❤️".repeat(state.hearts);
+            document.getElementById('q-word').innerText = state.currentWords[state.qIndex].en;
+            document.getElementById('quiz-input').value = "";
+        }
+
+        function checkAnswer() {
+            let userAns = document.getElementById('quiz-input').value.toLowerCase().trim();
+            let correctAns = state.currentWords[state.qIndex].uz.toLowerCase();
+
+            if(userAns === correctAns) {
+                state.ze += 5;
+                state.xp += 25;
+                state.qIndex++;
+                if(state.qIndex >= 50) {
+                    winGame();
+                } else {
+                    renderQuestion();
+                }
+            } else {
+                state.hearts--;
+                if(state.hearts <= 0) {
+                    showGameOver();
+                } else {
+                    renderQuestion();
+                }
+            }
+            updateStats();
+        }
+
+        function updateStats() {
+            document.getElementById('ze-val').innerText = state.ze;
+            document.getElementById('xp-val').innerText = state.xp;
+        }
+
+        function showGameOver() {
+            document.getElementById('quiz-page').innerHTML = `
+                <div class="game-over-box">Game Over 😥</div>
+                <button class="btn" onclick="location.reload()">Qayta Urunish</button>
+            `;
+        }
+
+        function winGame() {
+            let time = Math.floor((Date.now() - state.startTime)/1000);
+            let m = Math.floor(time/60);
+            let s = time % 60;
+            alert(`Yutdingiz! Vaqt: ${m}:${s}. Yig'ilgan: 50 savoldan 50 tasi!`);
+            goToMenu();
+        }
+
+        function buy(amount) {
+            if(state.ze >= amount) {
+                state.ze -= amount;
+                updateStats();
+                alert("Boost sotib olindi!");
+            } else {
+                alert("ŽÉ yetarli emas!");
+            }
+        }
+    </script>
+</body>
+</html>
